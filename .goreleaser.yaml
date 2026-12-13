@@ -60,7 +60,7 @@ homebrew_casks:
     # strip the Gatekeeper quarantine bit (binaries are unsigned)
     hooks:
       post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/lazyjsonl"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ "{{staged_path}}" }}/lazyjsonl"]
           end
