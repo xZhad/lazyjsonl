@@ -208,3 +208,24 @@ func TestRunSourceIsADirectory(t *testing.T) {
 		t.Errorf("stdout = %q, want empty", buf.String())
 	}
 }
+
+func TestRunCountsTextWrittenWithEscapes(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "escaped.jsonl")
+	if err := os.WriteFile(path, []byte("{\"msg\":\"conexi\\u00f3n\"}\n{\"msg\":\"other\"}\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := Run(Options{Path: path, Filter: "msg~=conexión", Count: true}, &out); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if strings.TrimSpace(out.String()) != "1" {
+		t.Errorf("count = %q, want 1", out.String())
+	}
+}
+
+func TestRunSaysThatAQuoteIsNotClosed(t *testing.T) {
+	err := Run(Options{Path: fixture(t), Filter: `id="a`, Count: true}, &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), "unclosed quote") {
+		t.Errorf("err = %v, want an unclosed quote", err)
+	}
+}
